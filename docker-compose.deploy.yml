@@ -3,15 +3,20 @@ services:
     image: ${WEB_IMAGE}
     ports:
       - "8000:8000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY}
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
     depends_on:
       - db
     restart: unless-stopped
-
   db:
     image: ${DB_IMAGE}
     volumes:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
-
 volumes:
   pgdata:

@@ -67,6 +67,7 @@ jobs:
         env:
           WEB_IMAGE: ${{ env.WEB_IMAGE }}
           DB_IMAGE: ${{ env.DB_IMAGE }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
         run: |
           docker compose -f docker-compose.deploy.yml up -d
 
