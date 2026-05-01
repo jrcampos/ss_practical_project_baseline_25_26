@@ -3,15 +3,20 @@ services:
     build: ./web
     ports:
       - "8000:8000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY}
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
     volumes:
       - ./web:/app
     depends_on:
       - db
-
   db:
     build: ./db
     volumes:
       - pgdata:/var/lib/postgresql/data
-
 volumes:
   pgdata:

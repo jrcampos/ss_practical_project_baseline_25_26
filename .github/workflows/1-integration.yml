@@ -27,6 +27,8 @@ jobs:
       - name: Start application stack for validation
         run: |
           docker compose up -d --build
+        env:
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
 
       - name: Wait for application
         run: |
