@@ -7,6 +7,7 @@
       <tr>
         <th>ID</th>
         <th>Username</th>
+        <th>Role</th>
         <th>Status</th>
         <th>Action</th>
       </tr>
@@ -16,12 +17,19 @@
       <tr>
         <td>{{ user.id }}</td>
         <td>{{ user.username }}</td>
+        <td>{{ user.role }}</td>
         <td>{% if user.is_disabled %}disabled{% else %}active{% endif %}</td>
         <td>
-          {% if not user.is_disabled %}
-          <form method="post" action="{{ url_for('disable_user', user_id=user.id) }}">
-            <button type="submit">Disable</button>
-          </form>
+          {% if user.id != current_user_id %}
+            {% if not user.is_disabled %}
+            <form method="post" action="{{ url_for('admin_disable_user', user_id=user.id) }}">
+              <button type="submit">Disable</button>
+            </form>
+            {% else %}
+            <form method="post" action="{{ url_for('admin_enable_user', user_id=user.id) }}">
+              <button type="submit">Enable</button>
+            </form>
+            {% endif %}
           {% endif %}
         </td>
       </tr>

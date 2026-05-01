@@ -77,6 +77,18 @@ def login_required(fn):
 
     return wrapper
 
+def admin_required(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        if "user_id" not in flask.session:
+            flask.flash("Please log in first.", "error")
+            return flask.redirect(flask.url_for("login"))
+        if flask.session.get("role") != "admin":
+            flask.abort(403)
+        return fn(*args, **kwargs)
+
+    return wrapper
+
 def register_routes(app):
 
     @app.route("/")
@@ -103,7 +115,8 @@ def register_routes(app):
             if user and not user[3] and bcrypt.checkpw(password.encode("utf-8"), user[2].encode("utf-8")):
                 flask.session.clear()
                 flask.session["user_id"] = user[0] 
-                flask.session["username"] = user[1] 
+                flask.session["username"] = user[1]
+                flask.session["role"] = user[4]
                 return flask.redirect(flask.url_for("documents_page"))
 
             flask.flash("Invalid credentials.", "error")
@@ -276,4 +289,59 @@ def register_routes(app):
     #       Success: redirect or confirmation (HTTP 302 or 200)
     #
     # ------------------------------------------------------------------
-    
+
+    @app.route("/admin/users")
+    @admin_required
+    def admin_users():
+        conn = get_db()
+        cur = conn.cursor()
+
+        rows = db.get_all_users(cur)
+
+        cur.close()
+        conn.close()
+
+        users = [
+            {
+                "id": r[0],
+                "username": r[1],
+                "is_disabled": r[2],
+                "role": r[3],
+            }
+            for r in rows
+        ]
+
+        return flask.render_template(
+            "users.html",
+            users=users,
+            current_user_id=flask.session.get("user_id"),
+            username=flask.session.get("username"),
+        )
+
+    @app.route("/admin/users/<int:user_id>/disable", methods=["POST"])
+    @admin_required
+    def admin_disable_user(user_id):
+        conn = get_db()
+        cur = conn.cursor()
+
+        db.set_user_disabled(cur, user_id, True)
+        conn.commit()
+
+        cur.close()
+        conn.close()
+
+        return flask.redirect(flask.url_for("admin_users"))
+
+    @app.route("/admin/users/<int:user_id>/enable", methods=["POST"])
+    @admin_required
+    def admin_enable_user(user_id):
+        conn = get_db()
+        cur = conn.cursor()
+
+        db.set_user_disabled(cur, user_id, False)
+        conn.commit()
+
+        cur.close()
+        conn.close()
+
+        return flask.redirect(flask.url_for("admin_users"))

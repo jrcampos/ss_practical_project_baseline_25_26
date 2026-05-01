@@ -135,7 +135,83 @@ INSERT INTO users (username, password, is_disabled) VALUES
 
 ---
 
-## V-07 — Sem RBAC
+## V-07 — Sem RBAC ✅
+
+**Problema:**
+A sessão não continha nenhum campo `role`. Não existia decorator `admin_required`. As rotas de administração (`/admin/users`, `/admin/users/<id>/enable`, `/admin/users/<id>/disable`) não estavam implementadas. Qualquer utilizador autenticado poderia, em princípio, aceder a funcionalidades administrativas sem qualquer verificação de papel.
+
+```python
+# Antes — app.py: sem role na sessão
+flask.session["user_id"] = user[0]
+flask.session["username"] = user[1]
+# role nunca era armazenado
+
+# Sem decorator admin_required
+# Rotas /admin/* não implementadas
+```
+
+```sql
+-- Antes — init.sql: sem coluna role
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    is_disabled BOOLEAN DEFAULT FALSE
+);
+```
+
+**Fix:**
+Adicionada coluna `role` à tabela `users` com CHECK constraint (`'user'` ou `'admin'`). O utilizador `admin` tem `role = 'admin'`; os restantes têm `role = 'user'`. O login passa a guardar o `role` na sessão. Foi criado o decorator `admin_required` que verifica `session["role"] == "admin"` e devolve 403 caso contrário. As três rotas de administração foram implementadas e protegidas com `@admin_required`.
+
+```sql
+-- Depois — init.sql
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    is_disabled BOOLEAN DEFAULT FALSE,
+    role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin'))
+);
+
+INSERT INTO users (username, password, is_disabled, role) VALUES
+('admin', '...', FALSE, 'admin'),
+('alice', '...', FALSE, 'user'),
+('bob',   '...', FALSE, 'user');
+```
+
+```python
+# Depois — app.py: role guardado na sessão
+flask.session["user_id"] = user[0]
+flask.session["username"] = user[1]
+flask.session["role"] = user[4]
+
+# Decorator admin_required
+def admin_required(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        if "user_id" not in flask.session:
+            flask.flash("Please log in first.", "error")
+            return flask.redirect(flask.url_for("login"))
+        if flask.session.get("role") != "admin":
+            flask.abort(403)
+        return fn(*args, **kwargs)
+    return wrapper
+
+# Rotas protegidas
+@app.route("/admin/users")
+@admin_required
+def admin_users(): ...
+
+@app.route("/admin/users/<int:user_id>/disable", methods=["POST"])
+@admin_required
+def admin_disable_user(user_id): ...
+
+@app.route("/admin/users/<int:user_id>/enable", methods=["POST"])
+@admin_required
+def admin_enable_user(user_id): ...
+```
+
+**Ficheiros:** `db/init.sql`, `web/app/db.py`, `web/app/app.py`, `web/templates/users.html`
 
 ---
 
