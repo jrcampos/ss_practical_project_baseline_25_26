@@ -45,7 +45,7 @@ def create_app():
     app.secret_key = secret_key
 
     # V-17 — cookies
-    app.config["SESSION_COOKIE_SECURE"] = True
+    app.config["SESSION_COOKIE_SECURE"] = True 
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 

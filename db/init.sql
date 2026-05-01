@@ -55,6 +55,6 @@ CREATE TABLE document_shares (
 -- ---------------------------------------------------------------------------
 
 INSERT INTO users (username, password, is_disabled, role) VALUES
-('admin', '$2b$12$6BnTJxmeFECG7AbuYWEjVumyRyxBYrtNgDOCElfcTaghwc9uhCSC6', FALSE, 'admin'),
-('alice', '$2b$12$tQ1obAxwA4FGyi/4MWHMQe5a.AFdoQ9flqrrbg0sj2M5Ea8XEMzJe', FALSE, 'user'),
-('bob', '$2b$12$p60o3qELhyx9HTi4.wjq3ers2cUHGJWrVhRt5z3kE8mE9aNJBiozy', FALSE, 'user');
+('admin', '$2b$12$f1J2zBeJCvZbskpELV29bepsMf.protdYaoIK699iLP2Gzi9S8wSW', FALSE, 'admin'),
+('alice', '$2b$12$U4EGolt0YWYGC2lPgqwID.ypyukgEfqLjBL0vlVjuowT9gL3mrj2C', FALSE, 'user'),
+('bob', '$2b$12$WB7eXC2oyYJCzU.07H/ObOaTEXctefzx1A88kyTBXJvUM9qN9JtIW', FALSE, 'user');
