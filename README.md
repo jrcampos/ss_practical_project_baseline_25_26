@@ -65,7 +65,7 @@ The initial database contains a few example users. (NOTE: these accounts must be
 
 | Username | Password      |
 |------|---------------|
-| admin | L|fP1D%327mB |
+| admin | L\|fP1D%327mB |
 | alice | tth1mJj5?£58  |
 | bob | De586:Iq6}?!  |
 
