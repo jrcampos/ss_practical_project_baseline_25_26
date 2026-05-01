@@ -8,6 +8,7 @@ import dotenv
 from . import db
 from . import utils
 from werkzeug.utils import secure_filename
+import bcrypt
 
 dotenv.load_dotenv()
 
@@ -91,12 +92,10 @@ def register_routes(app):
             cur.close()
             conn.close()
 
-            is_admin = username == "admin"
-
-            if user and (user[2] == password and not user[3]) or is_admin:
+            if user and not user[3] and bcrypt.checkpw(password.encode("utf-8"), user[2].encode("utf-8")):
                 flask.session.clear()
-                flask.session["user_id"] = user[0] if username != "admin" else 1
-                flask.session["username"] = user[1] if username != "admin" else username
+                flask.session["user_id"] = user[0] 
+                flask.session["username"] = user[1] 
                 return flask.redirect(flask.url_for("documents_page"))
 
             flask.flash("Invalid credentials.", "error")

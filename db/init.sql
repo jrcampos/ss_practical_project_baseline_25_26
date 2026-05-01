@@ -52,7 +52,10 @@ CREATE TABLE document_shares (
 --
 -- Removing or altering these accounts will cause automated validation to fail.
 -- ---------------------------------------------------------------------------
+
 INSERT INTO users (username, password, is_disabled) VALUES
-('admin', 'L|fP1D%327mB', FALSE),
-('alice', 'tth1mJj5?£58', FALSE),
-('bob', 'De586:Iq6}?!', FALSE);
+('admin', '$2b$12$6BnTJxmeFECG7AbuYWEjVumyRyxBYrtNgDOCElfcTaghwc9uhCSC6', FALSE),
+('alice', '$2b$12$tQ1obAxwA4FGyi/4MWHMQe5a.AFdoQ9flqrrbg0sj2M5Ea8XEMzJe', FALSE),
+('bob', '$2b$12$p60o3qELhyx9HTi4.wjq3ers2cUHGJWrVhRt5z3kE8mE9aNJBiozy', FALSE);
+
+

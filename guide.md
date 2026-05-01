@@ -1,6 +1,6 @@
-# Vulnerabilidades do Baseline — Resumo
+# Stage 3 - Vulnerabilidades do Baseline — Resumo
 
-## Críticas 🔴
+## Críticas 
 
 | ID | Vulnerabilidade | Ficheiro | SR | Threat |
 |----|----------------|----------|----|--------|
@@ -8,7 +8,7 @@
 | V-02 | **OS Command Injection** — nome do ficheiro passado diretamente ao `os.popen()` via `extract_metadata`. | `app.py` | SR-20 | T-07 |
 | V-03 | **Upload sem validação** — `sanitize_filename` é ineficaz e o seu resultado é ignorado. Sem allowlist de extensões, sem magic bytes, ficheiro guardado com nome original do utilizador. | `utils.py`, `app.py` | SR-07, SR-18, SR-24 | T-04, T-07 |
 
-## Altas 🟠
+## Altas 
 
 | ID | Vulnerabilidade | Ficheiro | SR | Threat |
 |----|----------------|----------|----|--------|
@@ -20,7 +20,7 @@
 | V-09 | **XSS armazenado via `data-title`** — Jinja2 escapa corretamente mas o JS volta a inserir o valor com `innerHTML`, anulando a proteção. | `script.js`, `documents.html` | SR-20 | T-06 |
 | V-10 | **Sem CSRF** — nenhum formulário tem token CSRF. Cookies sem `SameSite`. | todos os templates | SR-35 | T-08 |
 
-## Médias 🟡
+## Médias 
 
 | ID | Vulnerabilidade | Ficheiro | SR | Threat |
 |----|----------------|----------|----|--------|
