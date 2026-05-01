@@ -282,7 +282,33 @@ SECRET_KEY=<chave gerada com secrets.token_hex(32)>
 
 ---
 
-## V-17 — Cookies sem flags de segurança
+## V-17 — Cookies sem flags de segurança ✅
+
+**Problema:**
+Os cookies de sessão eram emitidos sem flags de segurança. Sem `HttpOnly`, o cookie é acessível via JavaScript, tornando-o vulnerável a roubo por XSS. Sem `Secure`, o cookie pode ser transmitido em HTTP não cifrado. Sem `SameSite`, não há proteção básica contra CSRF.
+
+```python
+# Antes — app.py (ausência de configuração)
+app.secret_key = secret_key
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+# Sem qualquer configuração de flags nos cookies
+```
+
+**Fix:**
+Adicionadas as três flags de segurança na configuração da app, imediatamente após a definição da `secret_key`.
+
+```python
+# Depois — app.py
+app.secret_key = secret_key
+
+app.config["SESSION_COOKIE_SECURE"] = True
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+```
+
+**Ficheiros:** `app.py`
 
 ---
 
