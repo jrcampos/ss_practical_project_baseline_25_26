@@ -163,7 +163,38 @@ INSERT INTO users (username, password, is_disabled) VALUES
 
 ---
 
-## V-14 — `SECRET_KEY` com fallback fraco
+## V-14 — `SECRET_KEY` com fallback fraco ✅
+
+**Problema:**
+Se a variável de ambiente `SECRET_KEY` não estivesse definida, a app usava `"dev-secret"` como fallback. Esta chave é pública, curta e previsível. O Flask usa a `secret_key` para assinar os cookies de sessão — se um atacante a conhecer, consegue forjar um cookie com qualquer `user_id`, incluindo o do admin.
+
+```python
+# Antes — app.py
+app.secret_key = os.getenv("SECRET_KEY", "dev-secret")
+```
+
+```
+# Antes — .env
+SECRET_KEY=dev-secret-key
+```
+
+**Fix:**
+A app passa a recusar arrancar se a `SECRET_KEY` não estiver definida. O valor no `.env` foi substituído por uma chave gerada com `secrets.token_hex(32)`.
+
+```python
+# Depois — app.py
+secret_key = os.getenv("SECRET_KEY")
+if not secret_key:
+    raise RuntimeError("SECRET_KEY não está definida")
+app.secret_key = secret_key
+```
+
+```
+# Depois — .env
+SECRET_KEY=<chave gerada com secrets.token_hex(32)>
+```
+
+**Ficheiros:** `app.py`, `.env`
 
 ---
 

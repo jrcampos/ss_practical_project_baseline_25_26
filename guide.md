@@ -27,7 +27,7 @@
 | V-11 | **`.env` não está no `.gitignore`** — credenciais e `SECRET_KEY` expostos no repositório. | `.gitignore`, `.env` | SR-39 | T-14 | |
 | V-12 | **`debug=True` em produção** — ativa consola interativa do Werkzeug, permite RCE em caso de erro. | `run.py` | SR-31 | T-13 | |
 | V-13 | **Credenciais da BD hardcoded no Dockerfile** — `ENV POSTGRES_PASSWORD=postgres` na imagem. | `db/Dockerfile` | SR-39 | T-14 |  |
-| V-14 | **`SECRET_KEY` com fallback fraco** — se env var não estiver definida, usa `"dev-secret"`. Permite forjar sessões. | `app.py` | SR-14, SR-39 | T-01, T-14 |  |
+| V-14 | **`SECRET_KEY` com fallback fraco** — se env var não estiver definida, usa `"dev-secret"`. Permite forjar sessões. | `app.py` | SR-14, SR-39 | T-01, T-14 | ✅ Feito |
 | V-15 | **Sem rate limiting no login** — brute force e credential stuffing completamente livres. | `app.py` | SR-13, SR-22 | T-02 |  |
 | V-16 | **Sem audit logging** — nenhum evento de segurança é registado (logins, acessos, uploads, ações admin). | todos | SR-08, SR-09, SR-26 | T-11 |  |
 | V-17 | **Cookies sem flags de segurança** — sem `Secure`, `HttpOnly`, `SameSite` configurados. | `app.py` | SR-14 | T-01 |  |

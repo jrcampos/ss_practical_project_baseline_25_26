@@ -38,8 +38,14 @@ def create_app():
         static_folder=str(BASE_DIR / "static"),
     )
 
-    app.secret_key = os.getenv("SECRET_KEY", "dev-secret")
+    'V-14'
+    secret_key = os.getenv("SECRET_KEY")
+    if not secret_key:
+        raise RuntimeError("SECRET_KEY não está definida")
+    app.secret_key = secret_key
+
     app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+    '---'
 
     register_routes(app)
 
