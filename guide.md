@@ -13,7 +13,7 @@
 | ID | Vulnerabilidade | Ficheiro | SR | Threat | Estado |
 |----|----------------|----------|----|--------|--------|
 | V-04 | **IDOR `/documents/<id>`** — rota sem `@login_required` e sem verificação de ownership. Qualquer pessoa acede a qualquer documento. | `app.py` | SR-03, SR-04, SR-06, SR-21 | T-12 | |
-| V-05 | **Autenticação quebrada** — bypass total para admin por precedência de operadores (`or is_admin`). Passwords em plaintext. | `app.py` | SR-01, SR-16 | T-01, T-02 | ✅ Feito |
+| V-05 | **Autenticação insegura** — bypass total para admin por precedência de operadores (`or is_admin`). Passwords em plaintext. | `app.py` | SR-01, SR-16 | T-01, T-02 | ✅ Feito |
 | V-06 | **IDOR `/documents?user_id=X`** — parâmetro `user_id` aceite sem validação, permite ver documentos de qualquer utilizador. | `app.py` | SR-03, SR-04 | T-12 |  |
 | V-07 | **Sem RBAC** — sessão sem campo `role`. Sem decorator `admin_required`. Sem infraestrutura de autorização por papel. | `app.py` | SR-03, SR-11, SR-15, SR-16, SR-28 | T-16 |  |
 | V-08 | **XSS refletido via `?uploaded=`** — parâmetro da URL inserido no DOM com `innerHTML` sem sanitização no `script.js`. | `script.js` | SR-20 | T-06 |  |
