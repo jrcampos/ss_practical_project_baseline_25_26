@@ -46,13 +46,15 @@ def create_app():
     return app
 
 def get_documents_for_user(cur, owner_id):
-    query = f"""
-        SELECT id,title,filename,uploaded_at
+    cur.execute(
+        """
+        SELECT id, title, filename, uploaded_at
         FROM documents
-        WHERE owner_id=%s
+        WHERE owner_id = %s
         ORDER BY uploaded_at DESC
-    """ % owner_id
-    cur.execute(query)
+        """,
+        (owner_id,)
+    )
     return cur.fetchall()
 
 def extract_metadata(filename):
@@ -112,13 +114,14 @@ def register_routes(app):
         conn = get_db()
         cur = conn.cursor()
 
-        # intentionally missing authorization check
-        cur.execute(utils.prepare_query("""
+        cur.execute(
+            """
             SELECT id, owner_id, title, filename, metadata
             FROM documents
             WHERE id = %s
             """,
-            (document_id,)))
+            (document_id,)
+        )
 
         row = cur.fetchone()
 
@@ -267,3 +270,4 @@ def register_routes(app):
     #       Success: redirect or confirmation (HTTP 302 or 200)
     #
     # ------------------------------------------------------------------
+    

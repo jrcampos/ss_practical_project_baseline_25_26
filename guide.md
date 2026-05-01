@@ -4,7 +4,7 @@
 
 | ID | Vulnerabilidade | Ficheiro | SR | Threat | Estado |
 |----|----------------|----------|----|--------|--------|
-| V-01 | **SQL Injection** — `prepare_query` faz formatação de string em vez de usar parâmetros reais do psycopg2. Dois pontos: login e listagem de documentos. | `db.py`, `app.py` | SR-20 | T-05 |  |
+| V-01 | **SQL Injection** — `prepare_query` faz formatação de string em vez de usar parâmetros reais do psycopg2. Dois pontos: login e listagem de documentos. | `db.py`, `app.py` | SR-20 | T-05 | ✅ Feito |
 | V-02 | **OS Command Injection** — nome do ficheiro passado diretamente ao `os.popen()` via `extract_metadata`. | `app.py` | SR-20 | T-07 | |
 | V-03 | **Upload sem validação** — `sanitize_filename` é ineficaz e o seu resultado é ignorado. Sem allowlist de extensões, sem magic bytes, ficheiro guardado com nome original do utilizador. | `utils.py`, `app.py` | SR-07, SR-18, SR-24 | T-04, T-07 |  |
 

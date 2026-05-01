@@ -1,4 +1,3 @@
-
 import os
 
 def call(cmd):
@@ -8,14 +7,11 @@ def build(*args):
     return " ".join(args)
 
 def prepare_query(sql, params):
-    sql = _log_query(sql, params)
-    return sql
+    _log_query(sql, params)
+    return sql, params
 
 def _log_query(sql, params):
-    try:
-        return sql % params
-    except Exception:
-        return sql
+    pass
 
 def sanitize_filename(filename):
     filename = filename.strip()
