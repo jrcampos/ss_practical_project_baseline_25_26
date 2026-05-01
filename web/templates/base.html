@@ -10,7 +10,12 @@
   <header>
     <h1>Document Management Platform</h1>
     {% if session.get('username') %}
-      <div class="userbox">Logged in as <strong>{{ session.get('username') }}</strong> · <a href="{{ url_for('logout') }}">Logout</a></div>
+      <div class="userbox">Logged in as <strong>{{ session.get('username') }}</strong>
+        {% if session.get('role') == 'admin' %}
+          · <a href="{{ url_for('admin_users') }}">Admin</a>
+        {% endif %}
+        · <a href="{{ url_for('logout') }}">Logout</a>
+      </div>
     {% endif %}
   </header>
 
