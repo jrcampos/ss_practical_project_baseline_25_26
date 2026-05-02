@@ -1,9 +1,9 @@
 import functools
 import pathlib
 import os
+import subprocess
 import psycopg2
 import flask
-import os
 import dotenv
 from . import db
 from . import utils
@@ -68,8 +68,16 @@ def get_documents_for_user(cur, owner_id):
     return cur.fetchall()
 
 def extract_metadata(filename):
-    cmd = utils.build("stat ", str(filename), " 2>&1")
-    return utils.call(cmd)
+    try:
+        result = subprocess.run(
+            ["stat", str(filename)],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        return result.stdout + result.stderr
+    except Exception:
+        return ""
 
 def login_required(fn):
     @functools.wraps(fn)
