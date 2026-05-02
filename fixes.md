@@ -204,7 +204,49 @@ uploaded_file.save(destination)
 
 ---
 
-## V-04 — IDOR `/documents/<id>`
+## V-04 — IDOR `/documents/<id>` ✅
+
+**Problema:**
+A rota `GET /documents/<id>` não tinha `@login_required` nem verificação de ownership. Qualquer pessoa — incluindo utilizadores não autenticados — conseguia aceder ao detalhe de qualquer documento apenas sabendo (ou adivinhando por enumeração) o `id` inteiro.
+
+```python
+# Antes — app.py
+@app.route("/documents/<int:document_id>")
+def document_details(document_id):
+    # sem autenticação, sem verificação de ownership
+    cur.execute("SELECT ... FROM documents WHERE id = %s", (document_id,))
+    row = cur.fetchone()
+    if not row:
+        return "Document not found", 404
+    return flask.render_template("document_details.html", document=document)
+```
+
+**Fix:**
+Adicionado `@login_required` para garantir que só utilizadores autenticados chegam à rota. Após obter o documento da base de dados, é verificado se o `user_id` da sessão corresponde ao `owner_id` do documento — caso não corresponda, a rota devolve 403. O enunciado define o admin como gestor de contas (enable/disable), sem qualquer acesso a documentos de outros utilizadores, pelo que não há exceção para admin.
+
+```python
+# Depois — app.py
+@app.route("/documents/<int:document_id>")
+@login_required
+def document_details(document_id):
+    cur.execute("SELECT id, owner_id, title, filename, metadata FROM documents WHERE id = %s", (document_id,))
+    row = cur.fetchone()
+
+    if not row:
+        return "Document not found", 404
+
+    # V-04 — verificar ownership: só o dono pode ver o documento
+    current_user_id = flask.session.get("user_id")
+    owner_id = row[1]
+
+    if current_user_id != owner_id:
+        flask.abort(403)
+
+    document = {"id": row[0], "owner_id": row[1], "title": row[2], "filename": row[3], "metadata": row[4]}
+    return flask.render_template("document_details.html", document=document)
+```
+
+**Ficheiros:** `app.py`
 
 ---
 

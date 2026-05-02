@@ -6,13 +6,13 @@
 |----|----------------|----------|----|--------|--------|
 | V-01 | **SQL Injection** — `prepare_query` faz formatação de string em vez de usar parâmetros reais do psycopg2. Dois pontos: login e listagem de documentos. | `db.py`, `app.py` | SR-20 | T-05 | ✅ Feito |
 | V-02 | **OS Command Injection** — nome do ficheiro passado diretamente ao `os.popen()` via `extract_metadata`. | `app.py` | SR-20 | T-07 | ✅ Feito |
-| V-03 | **Upload sem validação** — `sanitize_filename` é ineficaz e o seu resultado é ignorado. Sem allowlist de extensões, sem magic bytes, ficheiro guardado com nome original do utilizador. | `utils.py`, `app.py` | SR-07, SR-18, SR-24 | T-04, T-07 |  |
+| V-03 | **Upload sem validação** — `sanitize_filename` é ineficaz e o seu resultado é ignorado. Sem allowlist de extensões, sem magic bytes, ficheiro guardado com nome original do utilizador. | `utils.py`, `app.py` | SR-07, SR-18, SR-24 | T-04, T-07 | ✅ Feito |
 
 ## Altas 
 
 | ID | Vulnerabilidade | Ficheiro | SR | Threat | Estado |
 |----|----------------|----------|----|--------|--------|
-| V-04 | **IDOR `/documents/<id>`** — rota sem `@login_required` e sem verificação de ownership. Qualquer pessoa acede a qualquer documento. | `app.py` | SR-03, SR-04, SR-06, SR-21 | T-12 | |
+| V-04 | **IDOR `/documents/<id>`** — rota sem `@login_required` e sem verificação de ownership. Qualquer pessoa acede a qualquer documento. | `app.py` | SR-03, SR-04, SR-06, SR-21 | T-12 | ✅ Feito |
 | V-05 | **Autenticação insegura** — bypass total para admin por precedência de operadores (`or is_admin`). Passwords em plaintext. | `app.py` | SR-01, SR-16 | T-01, T-02 | ✅ Feito |
 | V-06 | **IDOR `/documents?user_id=X`** — parâmetro `user_id` aceite sem validação, permite ver documentos de qualquer utilizador. | `app.py` | SR-03, SR-04 | T-12 |  |
 | V-07 | **Sem RBAC** — sessão sem campo `role`. Sem decorator `admin_required`. Sem infraestrutura de autorização por papel. | `app.py` | SR-03, SR-11, SR-15, SR-16, SR-28 | T-16 | ✅ Feito |
@@ -42,7 +42,7 @@
 | Prioridade | IDs | Foco | Estado |
 |------------|-----|------|--------|
 | **1ª** | V-05, V-07, V-17, V-14 | Infraestrutura de segurança (auth, roles, cookies) | ✅ Feito |
-| **2ª** | V-01, V-02, V-03 | Injeções críticas |  |
+| **2ª** | V-01, V-02, V-03 | Injeções críticas | ✅ Feito |
 | **3ª** | V-04, V-06, V-10 | Controlo de acesso e CSRF |  |
 | **4ª** | Endpoints em falta | Download, share, shared, admin |  |
 | **5ª** | V-08, V-09, V-18 | XSS e security headers |  |

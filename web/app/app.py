@@ -141,6 +141,7 @@ def register_routes(app):
         return flask.redirect(flask.url_for("login"))
 
     @app.route("/documents/<int:document_id>")
+    @login_required
     def document_details(document_id):
         conn = get_db()
         cur = conn.cursor()
@@ -161,6 +162,13 @@ def register_routes(app):
 
         if not row:
             return "Document not found", 404
+
+        # V-04 — verificar ownership: só o dono pode ver o documento
+        current_user_id = flask.session.get("user_id")
+        owner_id = row[1]
+
+        if current_user_id != owner_id:
+            flask.abort(403)
 
         document = {
             "id": row[0],
