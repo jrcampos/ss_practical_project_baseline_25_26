@@ -120,7 +120,87 @@ As funções `build` e `call` em `utils.py` ficam agora sem uso (podem ser remov
 
 ---
 
-## V-03 — Upload sem validação
+## V-03 — Upload sem validação ✅
+ 
+**Problema:**
+Três falhas em simultâneo. O `sanitize_filename` era ineficaz (apenas removia espaços, null bytes e barras invertidas) e o seu resultado era ignorado — o ficheiro era guardado com `uploaded_file.filename`, o nome original do utilizador. Não havia allowlist de extensões nem verificação do conteúdo real do ficheiro.
+ 
+```python
+# Antes — app.py
+filename = utils.sanitize_filename(uploaded_file.filename)  # resultado ignorado
+destination = upload_folder / uploaded_file.filename         # nome original usado
+uploaded_file.save(destination)
+```
+ 
+```python
+# Antes — utils.py
+def sanitize_filename(filename):
+    filename = filename.strip()
+    filename = filename.replace("\x00", "")
+    filename = filename.replace("\\", "/")
+    return filename
+```
+ 
+Isto permitia:
+- **Path traversal** — nome `../../etc/passwd` para escrever fora da pasta de uploads
+- **Upload de ficheiros executáveis** — `.py`, `.sh`, `.php`, etc. sem qualquer restrição
+- **Spoofing de tipo** — renomear um script malicioso para `documento.pdf`
+**Fix:**
+Substituído `sanitize_filename` por uma implementação que usa `werkzeug.secure_filename` (remove path traversal e caracteres perigosos) e valida a extensão contra uma allowlist. Adicionada função `validate_magic_bytes` que verifica os primeiros bytes do ficheiro. Em `app.py`, o ficheiro passa a ser guardado com o nome sanitizado e a inserção na BD usa também esse nome.
+ 
+```python
+# Depois — utils.py
+ALLOWED_EXTENSIONS = {".pdf", ".txt", ".doc", ".docx", ".png", ".jpg", ".jpeg"}
+ 
+MAGIC_BYTES = {
+    ".pdf":  [(0, b"%PDF")],
+    ".png":  [(0, b"\x89PNG")],
+    ".jpg":  [(0, b"\xff\xd8\xff")],
+    ".jpeg": [(0, b"\xff\xd8\xff")],
+    ".doc":  [(0, b"\xd0\xcf\x11\xe0")],
+    ".docx": [(0, b"PK\x03\x04")],
+    ".txt":  [],
+}
+ 
+def sanitize_filename(filename):
+    filename = secure_filename(filename)
+    if not filename:
+        return None
+    ext = os.path.splitext(filename)[1].lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        return None
+    return filename
+ 
+def validate_magic_bytes(file_stream, extension):
+    signatures = MAGIC_BYTES.get(extension.lower(), [])
+    if not signatures:
+        return True
+    header = file_stream.read(16)
+    file_stream.seek(0)
+    for offset, magic in signatures:
+        if header[offset:offset + len(magic)] == magic:
+            return True
+    return False
+```
+ 
+```python
+# Depois — app.py
+filename = utils.sanitize_filename(uploaded_file.filename)
+if not filename:
+    flask.flash("File type not allowed.", "error")
+    return flask.redirect(flask.url_for("documents_page"))
+ 
+ext = os.path.splitext(filename)[1].lower()
+if not utils.validate_magic_bytes(uploaded_file.stream, ext):
+    flask.flash("File content does not match its extension.", "error")
+    return flask.redirect(flask.url_for("documents_page"))
+ 
+destination = upload_folder / filename  # nome sanitizado
+uploaded_file.save(destination)
+```
+ 
+**Ficheiros:** `utils.py`, `app.py`
+ 
 
 ---
 

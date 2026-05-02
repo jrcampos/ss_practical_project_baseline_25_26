@@ -217,11 +217,23 @@ def register_routes(app):
             flask.flash("Please choose a file.", "error")
             return flask.redirect(flask.url_for("documents_page"))
 
+        # V-03 
+        filename = utils.sanitize_filename(uploaded_file.filename)
+        if not filename:
+            flask.flash("File type not allowed.", "error")
+            return flask.redirect(flask.url_for("documents_page"))
+
+        # V-03 
+        ext = os.path.splitext(filename)[1].lower()
+        if not utils.validate_magic_bytes(uploaded_file.stream, ext):
+            flask.flash("File content does not match its extension.", "error")
+            return flask.redirect(flask.url_for("documents_page"))
+
         upload_folder = BASE_DIR / app.config["UPLOAD_FOLDER"]
         upload_folder.mkdir(parents=True, exist_ok=True)
 
-        filename = utils.sanitize_filename(uploaded_file.filename)
-        destination = upload_folder / uploaded_file.filename
+        # V-03 
+        destination = upload_folder / filename
         uploaded_file.save(destination)
         metadata = extract_metadata(destination)
 
@@ -233,7 +245,7 @@ def register_routes(app):
             INSERT INTO documents (owner_id, title, filename, metadata)
             VALUES (%s, %s, %s, %s)
             """,
-            (user_id, title, uploaded_file.filename, metadata),
+            (user_id, title, filename, metadata),
         )
         conn.commit()
 
